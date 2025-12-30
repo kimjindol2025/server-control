@@ -1445,6 +1445,7 @@ async function runCLI() {
     }
 
     case 'stop': {
+      pm.loadConfig();
       const name = args[1];
       if (!name) { console.log('Usage: kpm stop <name|all>'); process.exit(1); }
 
@@ -1461,6 +1462,7 @@ async function runCLI() {
     }
 
     case 'restart': {
+      pm.loadConfig();
       const name = args[1];
       if (!name) { console.log('Usage: kpm restart <name|all>'); process.exit(1); }
 
@@ -1476,6 +1478,7 @@ async function runCLI() {
 
     case 'reload': {
       const name = args[1];
+      pm.loadConfig();
       if (!name) { console.log('Usage: kpm reload <name>'); process.exit(1); }
       const result = pm.reload(name);
       console.log(result.success ? c('green', '✓') + ` Reloading ${name}` : c('red', '✗') + ' ' + result.error);
@@ -1484,6 +1487,7 @@ async function runCLI() {
 
     case 'delete':
     case 'del': {
+      pm.loadConfig();
       const name = args[1];
       if (!name) { console.log('Usage: kpm delete <name|all>'); process.exit(1); }
 
