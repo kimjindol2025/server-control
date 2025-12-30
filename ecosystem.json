@@ -1,0 +1,21 @@
+{
+  "apps": [
+    {"name": "field-api", "script": "/home/kimjin/Desktop/kim/field_service_app/backend/server.js", "env": {"PORT": 34700}},
+    {"name": "field-admin", "script": "/home/kimjin/Desktop/kim/field_service_app/web/dist/server.js", "env": {"PORT": 34701}},
+    {"name": "field-employee", "script": "/home/kimjin/Desktop/kim/field_service_app/biz/dist/server.js", "env": {"PORT": 34702}},
+    {"name": "kimdb", "script": "/home/kimjin/Desktop/kim/kimdb/src/api-server.js", "env": {"PORT": 40000}},
+    {"name": "petstory", "script": "/home/kimjin/Desktop/kim/petstory.dclub.kr/backend/server.js", "env": {"PORT": 30012}},
+    {"name": "petstory-biz", "script": "/home/kimjin/Desktop/kim/petstory.dclub.kr/biz/dist/server.js"},
+    {"name": "petstory-user", "script": "/home/kimjin/Desktop/kim/petstory.dclub.kr/user/dist/server.js"},
+    {"name": "ssh-hub-253", "script": "/home/kimjin/ssh-hub/server.js", "env": {"PORT": 50200}},
+    {"name": "github-style", "script": "/home/kimjin/Desktop/kim/GITHUB_STYLE_PROJECT/server.js", "env": {"PORT": 10004}},
+    {"name": "code2", "script": "/home/kimjin/Desktop/kim/code2/server.js", "env": {"PORT": 35080}},
+    {"name": "construction", "script": "/home/kimjin/Desktop/kim/construction/server.js"},
+    {"name": "estimate", "script": "/home/kimjin/Desktop/kim/estimate/server.js"},
+    {"name": "hairstory-api", "script": "/home/kimjin/Desktop/kim/hairstory/backend/server.js"},
+    {"name": "hairstory-biz", "script": "/home/kimjin/Desktop/kim/hairstory/biz/dist/server.js"},
+    {"name": "hairstory-customer", "script": "/home/kimjin/Desktop/kim/hairstory/customer/dist/server.js"},
+    {"name": "pm2-api", "script": "/home/kimjin/pm2-api/server.js", "env": {"PORT": 50100}},
+    {"name": "server-control", "script": "/home/kimjin/server-control/server.js", "env": {"PORT": 50500}}
+  ]
+}

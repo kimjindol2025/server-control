@@ -1440,6 +1440,7 @@ async function runCLI() {
   // CLI 명령 처리
   switch(cmd) {
     case 'start': {
+      pm.loadConfig();
       const script = args[1];
       if (!script || script.startsWith('-')) {
         console.log(c('red', 'Error:'), 'Script path required');
