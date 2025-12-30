@@ -12,9 +12,10 @@ const path = require('path');
 const os = require('os');
 const { EventEmitter } = require('events');
 const cluster = require('cluster');
+const Security = require('./security');
 
 // ============ 설정 ============
-const VERSION = '2.0.0';
+const VERSION = '3.0.0';
 const PORT = process.env.KPM_PORT || 50500;
 const API_KEY = process.env.KPM_API_KEY || 'dclub-api-key-2025-secure';
 const HOME_DIR = process.env.KPM_HOME || path.join(os.homedir(), '.kpm');
@@ -774,11 +775,34 @@ function sendJSON(res, data, status = 200) {
 }
 
 function auth(req) {
-  return req.headers['x-api-key'] === API_KEY;
+  return Security.secureCompare(req.headers['x-api-key'] || '', API_KEY);
 }
 
 async function handleRequest(req, res) {
   const url = new URL(req.url, `http://${req.headers.host}`);
+  // ====== v3 보안 체크 ======
+  const clientIP = req.socket.remoteAddress;
+  
+  // IP 화이트리스트 체크
+  if (!Security.isAllowedIP(clientIP)) {
+    Security.auditLog(clientIP, "ACCESS_DENIED", false);
+    res.writeHead(403, {"Content-Type": "application/json"});
+    return res.end(JSON.stringify({error: "Forbidden"}));
+  }
+  
+  // Rate Limit 체크
+  if (!Security.checkRateLimit(clientIP)) {
+    Security.auditLog(clientIP, "RATE_LIMITED", false);
+    res.writeHead(429, {"Content-Type": "application/json"});
+    return res.end(JSON.stringify({error: "Too Many Requests"}));
+  }
+  
+  // Lockout 체크
+  if (Security.isLockedOut(clientIP)) {
+    res.writeHead(403, {"Content-Type": "application/json"});
+    return res.end(JSON.stringify({error: "Account locked", retryAfter: 300}));
+  }
+  // ====== 보안 체크 끝 ======
   const method = req.method;
   const pathname = url.pathname;
 
