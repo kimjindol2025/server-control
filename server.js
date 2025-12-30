@@ -15,7 +15,7 @@ const cluster = require('cluster');
 const Security = require('./security');
 
 // ============ 설정 ============
-const VERSION = '3.0.0';
+const VERSION = '4.0.0';
 const PORT = process.env.KPM_PORT || 50500;
 const API_KEY = process.env.KPM_API_KEY || 'dclub-api-key-2025-secure';
 const HOME_DIR = process.env.KPM_HOME || path.join(os.homedir(), '.kpm');
@@ -97,16 +97,20 @@ class ProcessManager extends EventEmitter {
       }
     }
 
-    const scriptPath = path.isAbsolute(script) ? script : path.resolve(options.cwd || process.cwd(), script);
+    // shell 명령어는 경로 변환 안함
+    const isShell = options.interpreter === "bash" || options.interpreter === "sh";
+    const scriptPath = isShell ? script : (path.isAbsolute(script) ? script : path.resolve(options.cwd || process.cwd(), script));
 
-    if (!fs.existsSync(scriptPath)) {
+    // shell 명령어는 파일 체크 스킵
+    const isShellCmd = options.interpreter === "bash" || options.interpreter === "sh";
+    if (!isShellCmd && !fs.existsSync(scriptPath)) {
       return { success: false, error: `Script not found: ${scriptPath}` };
     }
 
     const config = {
       name,
       script: scriptPath,
-      cwd: options.cwd || path.dirname(scriptPath),
+      cwd: options.cwd || (isShellCmd ? process.cwd() : path.dirname(scriptPath)),
       args: options.args || [],
       env: { ...process.env, ...options.env, NODE_ENV: options.env?.NODE_ENV || 'production' },
       interpreter: options.interpreter || 'node',
@@ -159,7 +163,7 @@ class ProcessManager extends EventEmitter {
         const nodeArgs = [...interpreterArgs, script, ...args];
         child = spawn(process.execPath, nodeArgs, spawnOpts);
       } else if (interpreter && interpreter !== 'none') {
-        child = spawn(interpreter, [script, ...args], spawnOpts);
+        const shellArgs = (interpreter === "bash" || interpreter === "sh") ? ["-c", script] : [script, ...args]; child = spawn(interpreter, shellArgs, spawnOpts);
       } else {
         child = spawn(script, args, { ...spawnOpts, shell: true });
       }
